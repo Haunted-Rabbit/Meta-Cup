@@ -1,0 +1,62 @@
+def get_prime_factors(n, c):
+    factors = []
+    if n == 1:
+        # product 1 can be represented as c ones
+        return [1] * c
+
+    temp = n
+    divisor = 2
+    while temp > 1 and divisor * divisor <= temp:
+        while temp % divisor == 0:
+            factors.append(divisor)
+            temp //= divisor
+        divisor += 1
+    if temp > 1:
+        factors.append(temp)
+
+    if len(factors) < c:
+        factors = [1] * (c - len(factors)) + factors
+    elif len(factors) > c:
+        while len(factors) > c:
+            factors[-2] *= factors[-1]
+            factors.pop()
+
+    return factors
+
+
+def solution():
+    with open('input.txt', 'r') as file:
+        data = file.read().strip().split()
+
+    t = int(data[0])
+    index = 1
+    result_lines = []
+
+    for case in range(1, t + 1):
+        N = int(data[index])
+        index += 1
+        A = int(data[index])
+        index += 1
+        B = int(data[index])
+        index += 1
+
+        chosen_d = None
+        for d in range(1, B + 1):
+            if B % d == 0 and d <= A:
+                chosen_d = d
+        if chosen_d is None:
+            chosen_d = 1
+
+        first_half = get_prime_factors(chosen_d, N)
+        second_half = get_prime_factors(B // chosen_d, N)
+
+        multipliers = first_half + second_half
+    
+        line = "Case #{}: {}".format(case, " ".join(map(str, multipliers)))
+        result_lines.append(line)
+
+    with open('output.txt', 'w') as f:
+        f.write("\n".join(result_lines))
+
+
+solution()
